@@ -17,11 +17,11 @@ local _RainbowColor = Color3.new(1, 1, 1)
 
 -- // UI SETUP // --
 local ScreenGui = Instance.new("ScreenGui", LocalPlayer:WaitForChild("PlayerGui"))
-ScreenGui.Name = "StudioSim_V3"
+ScreenGui.Name = "ESPGui_v3"
 ScreenGui.ResetOnSpawn = false
 
 local Main = Instance.new("Frame", ScreenGui)
-Main.Size = UDim2.new(0, 240, 0, 420) -- Tall enough for all inputs
+Main.Size = UDim2.new(0, 240, 0, 420)
 Main.Position = UDim2.new(0.5, -120, 0.5, -210)
 Main.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
 Main.BorderSizePixel = 0
@@ -32,11 +32,11 @@ local UICorner = Instance.new("UICorner", Main)
 UICorner.CornerRadius = UDim.new(0, 10)
 
 local Title = Instance.new("TextLabel", Main)
-Title.Size = UDim2.new(1, 0, 0, 40)
-Title.Text = "DEVELOPER PANEL"
+Title.Size = UDim2.new(1, 0, 0, 50)
+Title.Text = "ESP GUI & MOVEMENT EDITOR"
 Title.Font = Enum.Font.GothamBlack
 Title.TextColor3 = Color3.new(1, 1, 1)
-Title.TextSize = 16
+Title.TextSize = 14
 Title.BackgroundTransparency = 1
 
 -- // HELPER: CREATE INPUT BOX // --
@@ -58,7 +58,7 @@ end
 -- // UI ELEMENTS // --
 local espBtn = Instance.new("TextButton", Main)
 espBtn.Size = UDim2.new(0.9, 0, 0, 35)
-espBtn.Position = UDim2.new(0.05, 0, 0, 50)
+espBtn.Position = UDim2.new(0.05, 0, 0, 60)
 espBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
 espBtn.Font = Enum.Font.GothamBold
 espBtn.Text = "ESP: OFF"
@@ -67,7 +67,7 @@ Instance.new("UICorner", espBtn)
 
 local hbBtn = Instance.new("TextButton", Main)
 hbBtn.Size = UDim2.new(0.9, 0, 0, 35)
-hbBtn.Position = UDim2.new(0.05, 0, 0, 95)
+hbBtn.Position = UDim2.new(0.05, 0, 0, 105)
 hbBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
 hbBtn.Font = Enum.Font.GothamBold
 hbBtn.Text = "HITBOX: OFF"
@@ -75,19 +75,19 @@ hbBtn.TextColor3 = Color3.new(1, 0, 0)
 Instance.new("UICorner", hbBtn)
 
 -- Input Fields
-createInput("Hitbox Size (Default 25)", 140, function(box)
+createInput("Hitbox Size (Press Enter)", 150, function(box)
 	local n = tonumber(box.Text)
 	if n then SETTINGS.HB_Size = math.clamp(n, 2, 100) end
 	box.Text = "Size: " .. SETTINGS.HB_Size
 end)
 
-createInput("WalkSpeed (Default 16)", 185, function(box)
+createInput("WalkSpeed (Press Enter)", 195, function(box)
 	local n = tonumber(box.Text)
 	if n then SETTINGS.WalkSpeed = n end
 	box.Text = "Speed: " .. SETTINGS.WalkSpeed
 end)
 
-createInput("JumpPower (Default 50)", 230, function(box)
+createInput("JumpPower (Press Enter)", 240, function(box)
 	local n = tonumber(box.Text)
 	if n then SETTINGS.JumpPower = n end
 	box.Text = "Jump: " .. SETTINGS.JumpPower
@@ -122,11 +122,11 @@ UserInputService.InputBegan:Connect(function(i, g)
 end)
 
 RunService.RenderStepped:Connect(function()
-	-- Rainbow
+	-- Rainbow Update
 	local hue = (tick() % SETTINGS.Rainbow_Speed) / SETTINGS.Rainbow_Speed
 	_RainbowColor = Color3.fromHSV(hue, 1, 1)
 
-	-- Update Local Character (Speed/Jump)
+	-- Update Local Character
 	if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") then
 		local hum = LocalPlayer.Character.Humanoid
 		hum.WalkSpeed = SETTINGS.WalkSpeed
@@ -139,19 +139,19 @@ RunService.RenderStepped:Connect(function()
 			local char = v.Character
 			local hrp = char:FindFirstChild("HumanoidRootPart")
 			
-			-- Rainbow ESP
-			local hl = char:FindFirstChild("DevHighlight")
+			-- Highlight logic
+			local hl = char:FindFirstChild("D")
 			if SETTINGS.ESP_Enabled then
 				if not hl then
 					hl = Instance.new("Highlight", char)
-					hl.Name = "DevHighlight"
+					hl.Name = "D"
 					hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
 				end
 				hl.FillColor = _RainbowColor
 				hl.OutlineColor = _RainbowColor
 			elseif hl then hl:Destroy() end
 			
-			-- Hitbox Expander
+			-- Hitbox logic
 			if hrp then
 				if SETTINGS.HB_Enabled then
 					hrp.Size = Vector3.new(SETTINGS.HB_Size, SETTINGS.HB_Size, SETTINGS.HB_Size)
